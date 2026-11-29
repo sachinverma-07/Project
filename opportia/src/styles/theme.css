@@ -1,0 +1,159 @@
+/* ==========================================================================
+   OPPORTIA Design System — Royal, Calm, Trustworthy EdTech SaaS
+   Light Mode Default (#F8FAFC / #FFFFFF / #0B1F3A / #1D4ED8 / #C9A227)
+   Dark Mode (#0B1120 / #111827 / #60A5FA / #EAB308)
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  --op-bg: #F8FAFC;
+  --op-card: #FFFFFF;
+  --op-text: #0F172A;
+  --op-text-secondary: #64748B;
+  --op-border: #E2E8F0;
+  --op-primary: #1D4ED8;
+  --op-primary-soft: #EFF6FF;
+  --op-success: #059669;
+  --op-warning: #D97706;
+  --op-error: #DC2626;
+  --op-gold: #C9A227;
+  --op-sidebar: #0B1F3A;
+  --op-sidebar-hover: #132C4E;
+  --op-sidebar-text: #CBD5E1;
+
+  --bs-body-bg: #F8FAFC;
+  --bs-body-color: #0F172A;
+  --bs-card-bg: #FFFFFF;
+  --bs-border-color: #E2E8F0;
+}
+
+[data-theme="dark"] {
+  --op-bg: #0B1120;
+  --op-card: #111827;
+  --op-text: #F8FAFC;
+  --op-text-secondary: #CBD5E1;
+  --op-border: #1E293B;
+  --op-primary: #60A5FA;
+  --op-primary-soft: rgba(96, 165, 250, 0.12);
+  --op-success: #34D399;
+  --op-warning: #FBBF24;
+  --op-error: #F87171;
+  --op-gold: #EAB308;
+  --op-sidebar: #0B1F3A;
+  --op-sidebar-hover: #132C4E;
+  --op-sidebar-text: #CBD5E1;
+
+  --bs-body-bg: #0B1120;
+  --bs-body-color: #F8FAFC;
+  --bs-card-bg: #111827;
+  --bs-border-color: #1E293B;
+}
+
+body {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  background-color: var(--op-bg);
+  color: var(--op-text);
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, .op-heading {
+  font-family: "Manrope", "Inter", system-ui, sans-serif;
+  color: var(--op-text);
+  letter-spacing: -0.02em;
+}
+
+.op-page-title {
+  font-size: clamp(1.75rem, 2.2vw, 2rem);
+  font-weight: 800;
+}
+
+.op-section-title {
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+}
+
+.op-text-secondary {
+  color: var(--op-text-secondary);
+}
+
+.op-card {
+  background-color: var(--op-card);
+  border: 1px solid var(--op-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.btn-op-primary {
+  background-color: var(--op-primary);
+  border: 1px solid var(--op-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 10px;
+}
+
+[data-theme="dark"] .btn-op-primary {
+  color: #0B1120;
+}
+
+.btn-op-secondary {
+  background-color: var(--op-card);
+  border: 1px solid var(--op-border);
+  color: var(--op-text);
+  font-weight: 500;
+  border-radius: 10px;
+}
+
+.op-sidebar {
+  width: 264px;
+  min-height: 100vh;
+  background-color: var(--op-sidebar);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.op-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 10px;
+  color: var(--op-sidebar-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.op-nav-link:hover {
+  background-color: var(--op-sidebar-hover);
+  color: #FFFFFF;
+}
+
+.op-nav-link.active {
+  background-color: rgba(29, 78, 216, 0.28);
+  color: #FFFFFF;
+  border-left: 3px solid #60A5FA;
+  font-weight: 600;
+}
+
+.op-topbar {
+  height: 64px;
+  background-color: var(--op-card);
+  border-bottom: 1px solid var(--op-border);
+}
+
+.op-bottom-nav {
+  background-color: var(--op-card);
+  border-top: 1px solid var(--op-border);
+}
+
+.op-gold-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: 1px solid var(--op-gold);
+  color: var(--op-gold);
+}
