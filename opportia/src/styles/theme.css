@@ -6,25 +6,27 @@
 
 :root,
 [data-theme="light"] {
-  --op-bg: #F8FAFC;
+  --op-bg: #D5C4AE;
   --op-card: #FFFFFF;
-  --op-text: #0F172A;
-  --op-text-secondary: #64748B;
-  --op-border: #E2E8F0;
-  --op-primary: #1D4ED8;
-  --op-primary-soft: #EFF6FF;
+  --op-text: #121212;
+  --op-text-secondary: #334155;
+  --op-muted: #64748B;
+  --op-border: #C5B39B;
+  --op-primary: #EC4899;
+  --op-primary-soft: rgba(236, 72, 153, 0.12);
   --op-success: #059669;
   --op-warning: #D97706;
   --op-error: #DC2626;
   --op-gold: #C9A227;
-  --op-sidebar: #0B1F3A;
-  --op-sidebar-hover: #132C4E;
-  --op-sidebar-text: #CBD5E1;
+  --op-sidebar: #1F2937;
+  --op-sidebar-hover: #334155;
+  --op-sidebar-text: #E2E8F0;
 
-  --bs-body-bg: #F8FAFC;
-  --bs-body-color: #0F172A;
+  --bs-body-bg: #D5C4AE;
+  --bs-body-color: #121212;
   --bs-card-bg: #FFFFFF;
-  --bs-border-color: #E2E8F0;
+  --bs-border-color: #C5B39B;
+  --bs-primary: #EC4899;
 }
 
 [data-theme="dark"] {
@@ -129,9 +131,9 @@ h1, h2, h3, h4, h5, .op-heading {
 }
 
 .op-nav-link.active {
-  background-color: rgba(29, 78, 216, 0.28);
+  background-color: rgba(236, 72, 153, 0.22);
   color: #FFFFFF;
-  border-left: 3px solid #60A5FA;
+  border-left: 3px solid #EC4899;
   font-weight: 600;
 }
 

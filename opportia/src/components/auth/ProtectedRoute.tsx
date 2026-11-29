@@ -32,8 +32,9 @@ export function ProtectedRoute({
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(role)) {
-    if (role === 'admin') return <Navigate to="/admin" replace />;
+  // Admin can open everything; otherwise enforce allowedRoles
+  if (allowedRoles && role !== 'admin' && !allowedRoles.includes(role)) {
+    if (role === 'employer') return <Navigate to="/employer" replace />;
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -42,9 +43,10 @@ export function ProtectedRoute({
     role === 'student' &&
     profile &&
     !profile.onboarding_completed &&
+    location.pathname !== '/profile/setup' &&
     location.pathname !== '/onboarding'
   ) {
-    return <Navigate to="/onboarding" replace />;
+    return <Navigate to="/profile/setup" replace />;
   }
 
   return <>{children}</>;

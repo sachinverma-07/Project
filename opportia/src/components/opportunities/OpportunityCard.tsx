@@ -1,7 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { OpportunityRow } from '../../types/opportunity';
 import type { EligibilityEvaluation } from '../../lib/eligibility';
 import { EligibilityBadge } from './EligibilityBadge';
+import { applyToOpportunity, getApplications } from '../../data/mockWorkspace';
+import { useToast } from '../../context/ToastContext';
 
 export function OpportunityCard({
   opportunity,
@@ -14,6 +17,30 @@ export function OpportunityCard({
   isSaved?: boolean;
   onToggleSave?: (id: string) => void;
 }) {
+  const { showToast } = useToast();
+  const [applied, setApplied] = useState(() =>
+    getApplications().some((a) => a.opportunity_id === opportunity.id)
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      setApplied(getApplications().some((a) => a.opportunity_id === opportunity.id));
+    };
+    window.addEventListener('opportia-applications-updated', sync);
+    return () => window.removeEventListener('opportia-applications-updated', sync);
+  }, [opportunity.id]);
+
+  const handleApply = () => {
+    const res = applyToOpportunity({
+      id: opportunity.id,
+      title: opportunity.title,
+      organization: opportunity.organization,
+    });
+    if (res.created) {
+      setApplied(true);
+      showToast(`Applied to ${opportunity.title}! Tracked in Applications.`, 'success');
+    }
+  };
   const verifiedDate = new Date(opportunity.last_verified_at).toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
@@ -101,14 +128,15 @@ export function OpportunityCard({
           >
             Source
           </a>
-          <a
-            href={opportunity.official_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-op-primary btn-sm"
+          <button
+            type="button"
+            disabled={applied}
+            onClick={handleApply}
+            className={`btn btn-sm ${applied ? 'btn-success disabled' : 'btn-op-primary'}`}
           >
-            Apply <i className="bi bi-box-arrow-up-right ms-1" />
-          </a>
+            <i className={`bi ${applied ? 'bi-check2-circle' : 'bi-send'} me-1`} />
+            {applied ? 'Applied' : 'Apply'}
+          </button>
         </div>
       </div>
     </article>

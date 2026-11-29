@@ -6,11 +6,13 @@ import { EligibilityBadge } from '../../components/opportunities/EligibilityBadg
 import { useAuth } from '../../context/AuthContext';
 import { useOpportunities } from '../../hooks/useOpportunities';
 import { evaluateOpportunityEligibility } from '../../lib/eligibility';
+import { getMissingProfileFields } from '../../types/auth';
 
 export function EligibilityCheckerPage() {
-  const { studentProfile, skills } = useAuth();
+  const { profile, studentProfile, skills } = useAuth();
   const { opportunities, requirementsByOpp, loading, error, refetch } = useOpportunities();
   const [selectedId, setSelectedId] = useState<string>('');
+  const missingProfileFields = getMissingProfileFields(profile, studentProfile, skills.length);
 
   const selectedOpp = opportunities.find((o) => o.id === selectedId) ?? opportunities[0];
   const evaluation = selectedOpp
@@ -28,6 +30,19 @@ export function EligibilityCheckerPage() {
         title="Deterministic Eligibility Checker"
         subtitle="Select any verified opportunity to inspect Satisfied, Missing, and Uncertain conditions."
       />
+
+      {missingProfileFields.length > 0 && (
+        <div className="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4" role="alert">
+          <div className="small">
+            <strong>Complete your profile for accurate eligibility.</strong>{' '}
+            Missing: {missingProfileFields.slice(0, 5).join(', ')}
+            {missingProfileFields.length > 5 ? ` (+${missingProfileFields.length - 5} more)` : ''}.
+          </div>
+          <Link to="/profile" className="btn btn-op-primary btn-sm">
+            Complete Profile
+          </Link>
+        </div>
+      )}
 
       {error && <ErrorState message={error} onRetry={refetch} />}
 

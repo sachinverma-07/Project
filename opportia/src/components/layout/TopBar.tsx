@@ -1,10 +1,27 @@
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { useAuth } from '../../context/AuthContext';
+import { getNotifications } from '../../data/mockWorkspace';
 
 export function TopBar({ onOpenMobile }: { onOpenMobile: () => void }) {
   const { user, profile, signOut } = useAuth();
   const navigate = useNavigate();
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    const syncUnread = () => {
+      const count = getNotifications().filter((n) => !n.is_read).length;
+      setUnreadCount(count);
+    };
+    syncUnread();
+    window.addEventListener('opportia-notifications-updated', syncUnread);
+    window.addEventListener('storage', syncUnread);
+    return () => {
+      window.removeEventListener('opportia-notifications-updated', syncUnread);
+      window.removeEventListener('storage', syncUnread);
+    };
+  }, []);
 
   const handleLogout = async () => {
     await signOut();
@@ -30,8 +47,21 @@ export function TopBar({ onOpenMobile }: { onOpenMobile: () => void }) {
 
       <div className="d-flex align-items-center gap-2">
         <ThemeToggle />
-        <Link to="/notifications" className="btn btn-op-secondary btn-sm" aria-label="Notifications">
+        <Link
+          to="/notifications"
+          className="btn btn-op-secondary btn-sm position-relative"
+          aria-label={`Notifications (${unreadCount} unread)`}
+          title="Notifications"
+        >
           <i className="bi bi-bell" />
+          {unreadCount > 0 && (
+            <span
+              className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+              style={{ fontSize: '0.62rem' }}
+            >
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
         </Link>
         <Link to="/profile" className="btn btn-op-secondary btn-sm d-inline-flex align-items-center gap-1">
           <i className="bi bi-person-circle" />

@@ -6,22 +6,14 @@ import { OpportunityCard } from '../../components/opportunities/OpportunityCard'
 import { useOpportunities } from '../../hooks/useOpportunities';
 import { useAuth } from '../../context/AuthContext';
 import { evaluateOpportunityEligibility } from '../../lib/eligibility';
+import { ensureSeededSaved } from '../../data/mockWorkspace';
 
 const SAVED_KEY = 'opportia_saved';
-
-function readSavedIds(): string[] {
-  try {
-    const raw = localStorage.getItem(SAVED_KEY);
-    return raw ? (JSON.parse(raw) as string[]) : [];
-  } catch {
-    return [];
-  }
-}
 
 export function SavedOpportunitiesPage() {
   const { studentProfile, skills } = useAuth();
   const { opportunities, requirementsByOpp, loading } = useOpportunities();
-  const [savedIds, setSavedIds] = useState<string[]>(() => readSavedIds());
+  const [savedIds, setSavedIds] = useState<string[]>(() => ensureSeededSaved());
 
   const savedOpps = opportunities.filter((o) => savedIds.includes(o.id));
 

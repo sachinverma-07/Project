@@ -47,6 +47,8 @@ function getStudentFieldValue(
   switch (fieldName) {
     case 'education_level':
       return student.education_level ?? undefined;
+    case 'stream':
+      return student.stream || student.course || undefined;
     case 'academic_year':
       return student.academic_year ?? undefined;
     case 'graduation_year':
@@ -58,19 +60,92 @@ function getStudentFieldValue(
     case 'gender':
       return student.gender && student.gender !== 'prefer_not_to_say' ? student.gender : undefined;
     case 'social_category':
-      return student.social_category && student.social_category !== 'prefer_not_to_say'
-        ? student.social_category
-        : undefined;
+    case 'category': {
+      const val = student.category || student.social_category;
+      return val && val !== 'prefer_not_to_say' ? val : undefined;
+    }
+    case 'has_disability':
+      return student.has_disability ?? undefined;
+    case 'date_of_birth':
+      return student.date_of_birth ?? undefined;
     case 'max_income_lpa':
+    case 'family_income': {
+      if (typeof student.family_income === 'number' && !Number.isNaN(student.family_income)) {
+        return student.family_income / 100000;
+      }
       return incomeBracketToMaxLpa(student.income_bracket);
+    }
     case 'skills':
       return skills.length > 0 ? skills : undefined;
     case 'preferred_categories':
       return student.preferred_categories?.length ? student.preferred_categories : undefined;
     case 'min_percentage':
+    case 'marks_percentage': {
+      if (student.marks_type === 'cgpa' && typeof student.cgpa === 'number') {
+        return Math.round(student.cgpa * 9.5 * 10) / 10;
+      }
+      if (typeof student.marks_percentage === 'number') {
+        return student.marks_percentage;
+      }
+      if (typeof student.cgpa === 'number') {
+        return Math.round(student.cgpa * 9.5 * 10) / 10;
+      }
       return (student as Record<string, unknown>).percentage ?? undefined;
+    }
+    case 'tenth_marks':
+      return student.tenth_marks ?? undefined;
+    case 'twelfth_marks':
+      return student.twelfth_marks ?? undefined;
+    case 'family_size':
+      return student.family_size ?? undefined;
+    case 'first_graduate':
+      return student.first_graduate ?? undefined;
+    case 'cgpa':
+      return student.cgpa ?? undefined;
     default:
       return (student as Record<string, unknown>)[fieldName];
+  }
+}
+
+function getUncertainHint(fieldName: string): string {
+  switch (fieldName) {
+    case 'tenth_marks':
+      return 'Add your 10th marks percentage to check this requirement.';
+    case 'twelfth_marks':
+      return 'Add your 12th marks percentage to check this requirement.';
+    case 'min_percentage':
+    case 'marks_percentage':
+      return 'Add your marks percentage (or CGPA) to check this requirement.';
+    case 'cgpa':
+      return 'Add your CGPA to check this requirement.';
+    case 'max_income_lpa':
+    case 'family_income':
+      return 'Add your annual family income to check this requirement.';
+    case 'family_size':
+      return 'Add your family size to check this requirement.';
+    case 'first_graduate':
+      return 'Specify if you are a first-generation graduate to check this requirement.';
+    case 'social_category':
+    case 'category':
+      return 'Select your category (General, OBC, SC, ST, EWS) to check this requirement.';
+    case 'education_level':
+      return 'Select your education level to check this requirement.';
+    case 'stream':
+      return 'Add your stream / course to check this requirement.';
+    case 'graduation_year':
+      return 'Add your graduation year to check this requirement.';
+    case 'state':
+      return 'Add your state to check this requirement.';
+    case 'gender':
+      return 'Select your gender to check this requirement.';
+    case 'has_disability':
+      return 'Specify your disability status to check this requirement.';
+    case 'date_of_birth':
+      return 'Add your date of birth to check this requirement.';
+    case 'skills':
+      return 'Add your skills in your profile to check this requirement.';
+    default:
+      return `Add your ${fieldName.replace(/_/g, ' ')} in your profile to check this requirement.`;
   }
 }
 
@@ -207,7 +282,7 @@ export function evaluateOpportunityEligibility(
           ? `${req.label}: Meets requirement`
           : status === 'not_satisfied'
             ? `${req.label}: Does not meet (${req.explanation || 'see official rules'})`
-            : `${req.label}: Missing profile info (${req.explanation || 'update your profile to confirm'})`,
+            : `${req.label}: ${getUncertainHint(req.field_name)}`,
     };
 
     if (status === 'satisfied') satisfied.push(item);

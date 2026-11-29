@@ -36,6 +36,9 @@ export interface OpportunityRow {
   required_documents: string[];
   application_steps: string[];
   eligibility_summary: string;
+  posted_by?: string;
+  company_name?: string;
+  status?: 'open' | 'closed' | 'archived';
   created_at: string;
   updated_at: string;
 }

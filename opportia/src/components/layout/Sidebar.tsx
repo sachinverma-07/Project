@@ -24,12 +24,22 @@ export const STUDENT_NAV_ITEMS: SidebarItem[] = [
   { to: '/profile', label: 'Profile', icon: 'bi-person' },
 ];
 
+export const EMPLOYER_NAV_ITEMS: SidebarItem[] = [
+  { to: '/employer', label: 'Employer Dashboard', icon: 'bi-building', end: true },
+  { to: '/employer/opportunities', label: 'Post & Manage Jobs', icon: 'bi-briefcase' },
+  { to: '/employer/applications', label: 'Applications & Messages', icon: 'bi-chat-left-text' },
+  { to: '/employer/profile', label: 'Company Profile', icon: 'bi-person-badge' },
+];
+
 export const ADMIN_NAV_ITEMS: SidebarItem[] = [
   { to: '/admin', label: 'Admin Dashboard', icon: 'bi-speedometer2', end: true },
   { to: '/admin/opportunities', label: 'Opportunity Management', icon: 'bi-compass' },
   { to: '/admin/verification', label: 'Verification Queue', icon: 'bi-patch-check' },
-  { to: '/admin/students', label: 'Student Management', icon: 'bi-people' },
-  { to: '/admin/mentors', label: 'Mentor Management', icon: 'bi-person-badge' },
+  { to: '/admin/students', label: 'Manage Users', icon: 'bi-people' },
+  { to: '/admin/applications', label: 'All Applications', icon: 'bi-kanban' },
+  { to: '/admin/messages', label: 'Messages Monitor', icon: 'bi-chat-square-text' },
+  { to: '/admin/notifications', label: 'Broadcast Alerts', icon: 'bi-megaphone' },
+  { to: '/admin/audit', label: 'Audit Log', icon: 'bi-journal-text' },
   { to: '/admin/analytics', label: 'Admin Analytics', icon: 'bi-graph-up' },
   { to: '/admin/reports', label: 'Reported Listings', icon: 'bi-flag' },
 ];
@@ -39,11 +49,16 @@ export function Sidebar({
   mobileOpen,
   onClose,
 }: {
-  mode?: 'student' | 'admin';
+  mode?: 'student' | 'employer' | 'admin';
   mobileOpen: boolean;
   onClose: () => void;
 }) {
-  const items = mode === 'admin' ? ADMIN_NAV_ITEMS : STUDENT_NAV_ITEMS;
+  const items =
+    mode === 'admin'
+      ? ADMIN_NAV_ITEMS
+      : mode === 'employer'
+        ? EMPLOYER_NAV_ITEMS
+        : STUDENT_NAV_ITEMS;
 
   return (
     <aside
@@ -66,7 +81,11 @@ export function Sidebar({
           <div>
             <div className="fw-bold text-white lh-1">OPPORTIA</div>
             <div style={{ fontSize: '10px', color: '#EAB308' }}>
-              {mode === 'admin' ? 'ADMIN CONSOLE' : 'STUDENT PORTAL'}
+              {mode === 'admin'
+                ? 'ADMIN CONSOLE'
+                : mode === 'employer'
+                  ? 'EMPLOYER PORTAL'
+                  : 'STUDENT PORTAL'}
             </div>
           </div>
         </Link>

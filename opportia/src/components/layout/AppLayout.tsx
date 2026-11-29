@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
+import { FloatingChatbot } from '../common/FloatingChatbot';
 
 export function AppLayout({
   mode = 'student',
   children,
 }: {
-  mode?: 'student' | 'admin';
+  mode?: 'student' | 'employer' | 'admin';
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -30,6 +31,8 @@ export function AppLayout({
           {children}
         </main>
       </div>
+
+      <FloatingChatbot />
 
       {/* Mobile Bottom Navigation */}
       <nav

@@ -1,3 +1,4 @@
+import { DEMO_USERS } from '../data/users';
 import type { UserRole } from '../types/auth';
 
 export interface MockUser {
@@ -5,45 +6,66 @@ export interface MockUser {
   email: string;
   role: UserRole;
   name: string;
+  phone?: string;
 }
 
-const USER_STORAGE_KEY = 'opportia_user';
-const REGISTERED_USERS_KEY = 'opportia_registered_users';
-
-interface StoredCredential {
+export interface StoredAccount {
+  id: string;
   email: string;
   password: string;
   role: UserRole;
   name: string;
+  phone?: string;
+  suspended?: boolean;
+  created_at: string;
 }
 
-const DEMO_ACCOUNTS: StoredCredential[] = [
-  {
-    email: 'sachinverma3374@gmail.com',
-    password: 'user@123',
-    role: 'student',
-    name: 'Sachin Verma',
-  },
-  {
-    email: 'admin@opportia.com',
-    password: 'admin@123',
-    role: 'admin',
-    name: 'OPPORTIA Admin',
-  },
-];
+const SESSION_STORAGE_KEY = 'opportia_session';
+const LEGACY_USER_KEY = 'opportia_user';
+const USERS_STORAGE_KEY = 'opportia_users';
 
-function getRegisteredUsers(): StoredCredential[] {
+export function getAllUsers(): StoredAccount[] {
+  let stored: StoredAccount[] = [];
   try {
-    const raw = localStorage.getItem(REGISTERED_USERS_KEY);
-    return raw ? (JSON.parse(raw) as StoredCredential[]) : [];
+    const raw = localStorage.getItem(USERS_STORAGE_KEY);
+    if (raw) stored = JSON.parse(raw) as StoredAccount[];
   } catch {
-    return [];
+    stored = [];
   }
+
+  // Always ensure pre-seeded demo accounts exist even after storage clear
+  const byEmail = new Map(stored.map((u) => [u.email.toLowerCase(), u]));
+  let changed = false;
+  for (const demo of DEMO_USERS) {
+    const key = demo.email.toLowerCase();
+    if (!byEmail.has(key)) {
+      byEmail.set(key, {
+        id: demo.id,
+        email: demo.email,
+        password: demo.password,
+        role: demo.role,
+        name: demo.name,
+        phone: demo.phone,
+        suspended: false,
+        created_at: '2026-11-01T10:00:00.000Z',
+      });
+      changed = true;
+    }
+  }
+  const merged = Array.from(byEmail.values());
+  if (changed || stored.length === 0) {
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(merged));
+  }
+  return merged;
+}
+
+export function saveAllUsers(users: StoredAccount[]): void {
+  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(users));
 }
 
 export function getStoredUser(): MockUser | null {
   try {
-    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    const raw = localStorage.getItem(SESSION_STORAGE_KEY) || localStorage.getItem(LEGACY_USER_KEY);
     return raw ? (JSON.parse(raw) as MockUser) : null;
   } catch {
     return null;
@@ -55,59 +77,70 @@ export function loginWithMockAuth(
   password: string
 ): { user?: MockUser; error?: string } {
   const normalizedEmail = email.trim().toLowerCase();
-  const allAccounts = [...DEMO_ACCOUNTS, ...getRegisteredUsers()];
+  const allAccounts = getAllUsers();
   const match = allAccounts.find(
     (acc) => acc.email.toLowerCase() === normalizedEmail && acc.password === password
   );
 
   if (!match) {
-    return { error: 'Invalid email or password. Try one of the demo accounts.' };
+    return { error: 'Incorrect email or password.' };
+  }
+
+  if (match.suspended) {
+    return { error: 'This account has been suspended by an administrator.' };
   }
 
   const user: MockUser = {
-    id: `local-${match.role}-${normalizedEmail}`,
+    id: match.id,
     email: match.email,
     role: match.role,
     name: match.name,
+    phone: match.phone,
   };
-  localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
   return { user };
 }
 
 export function registerWithMockAuth(
   name: string,
   email: string,
-  password: string
+  password: string,
+  role: 'student' | 'employer' = 'student',
+  phone?: string
 ): { user?: MockUser; error?: string } {
   const normalizedEmail = email.trim().toLowerCase();
-  const existing = [...DEMO_ACCOUNTS, ...getRegisteredUsers()].find(
-    (acc) => acc.email.toLowerCase() === normalizedEmail
-  );
+  const existing = getAllUsers().find((acc) => acc.email.toLowerCase() === normalizedEmail);
   if (existing) {
     return { error: 'An account with this email already exists. Please log in.' };
   }
 
-  const newCred: StoredCredential = {
+  const newAccount: StoredAccount = {
+    id: `local-${role}-${normalizedEmail}`,
     email: normalizedEmail,
     password,
-    role: 'student',
+    role,
     name: name.trim(),
+    phone: phone?.trim(),
+    suspended: false,
+    created_at: new Date().toISOString(),
   };
 
-  const registered = getRegisteredUsers();
-  registered.push(newCred);
-  localStorage.setItem(REGISTERED_USERS_KEY, JSON.stringify(registered));
+  const all = getAllUsers();
+  all.push(newAccount);
+  saveAllUsers(all);
 
   const user: MockUser = {
-    id: `local-student-${normalizedEmail}`,
-    email: newCred.email,
-    role: 'student',
-    name: newCred.name,
+    id: newAccount.id,
+    email: newAccount.email,
+    role: newAccount.role,
+    name: newAccount.name,
+    phone: newAccount.phone,
   };
-  localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(user));
   return { user };
 }
 
 export function logoutMockAuth(): void {
-  localStorage.removeItem(USER_STORAGE_KEY);
+  localStorage.removeItem(SESSION_STORAGE_KEY);
+  localStorage.removeItem(LEGACY_USER_KEY);
 }
